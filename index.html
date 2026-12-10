@@ -114,48 +114,61 @@ onAuthStateChanged(auth, async user => {
 });
 </script>
 <script>
-const voiceButton = document.getElementById("voiceAdd");
-
-voiceButton.addEventListener("click", () => {
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
-  if (!SpeechRecognition) {
-    alert("Voice recognition is unavailable. Please use your keyboard microphone.");
-    return;
-  }
-
-  const recognition = new SpeechRecognition();
-  recognition.lang = "en-US";
-  recognition.continuous = false;
-  recognition.interimResults = false;
-
-  recognition.onstart = () => {
-    voiceButton.textContent = "🎙️ Listening...";
-  };
-
-  recognition.onresult = (event) => {
-    const spoken = event.results[0][0].transcript;
-    const form = voiceButton.closest("form");
-    const itemField = form.querySelector('input[type="text"], input:not([type])');
-
-    if (itemField) {
-      itemField.value = spoken.replace(/^add\s+/i, "").trim();
-      itemField.focus();
+const voiceButton = document.getElementById('voiceAdd');
+const voiceStatus = document.createElement('p');
+voiceStatus.setAttribute('role','status');
+voiceStatus.style.cssText='font-size:14px;color:#236b43;margin:4px 0 10px';
+voiceButton.after(voiceStatus);
+let activeRecognition = null;
+const numbers = {a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12};
+function parseGroceries(s) {
+  return s.replace(/\b(?:please\s+)?(?:i\s+(?:want|need|would like)(?:\s+to\s+add)?|add|put on my list)\s+/gi,'').replace(/\bmacaroni and cheese\b/gi,'macaroni & cheese').replace(/\bpeanut butter and jelly\b/gi,'peanut butter & jelly').split(/[,;.!?]+|\b(?:and then|and|then|next)\b/i).map(x=>x.trim()).filter(Boolean).map(x=>{
+    let qty=1;
+    const m=x.match(/^(\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(.+)$/i);
+    if(m){qty=Number(m[1])||numbers[m[1].toLowerCase()];x=m[2];}
+    if(/^dozen\s+/.test(x)){qty*=12;x=x.replace(/^dozen\s+(?:of\s+)?/,'');}
+    x=x.replace(/\s+please$/i,'').trim();
+    return {name:x.charAt(0).toUpperCase()+x.slice(1,150),qty};
+  }).filter(x=>x.name&&x.qty>0&&Number.isSafeInteger(x.qty));
+}
+function voiceCategory(name){
+  if(/\b(frozen|ice cream)\b/i.test(name))return 'Frozen Foods';
+  if(/\b(protein|creatine|supplements?)\b/i.test(name))return 'Protein & Nutrition';
+  if(/\b(milk|eggs?|cheese|yogurt|butter|cream)\b/i.test(name)&&! /peanut butter/i.test(name))return 'Dairy & Eggs';
+  if(/\b(chicken|beef|steak|pork|salmon|fish|shrimp|turkey|bacon)\b/i.test(name))return 'Meat & Seafood';
+  if(/\b(bananas?|carrots?|apples?|oranges?|grapes?|lettuce|tomato(?:es)?|potato(?:es)?|onions?|broccoli|avocados?|berries|strawberries|blueberries|peppers?|spinach|cucumbers?|lemons?|pineapples?)\b/i.test(name))return 'Produce';
+  if(/\b(soap|detergent|paper towels?|toilet paper|trash bags?)\b/i.test(name))return 'Household';
+  if(/\b(bread|rice|pasta|cereal|flour|sugar|oil|beans|coffee|tea|crackers|peanut butter|macaroni)\b/i.test(name))return 'Pantry';
+  return 'Other';
+}
+voiceButton.addEventListener('click',()=>{
+  if(activeRecognition){activeRecognition.stop();return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){voiceStatus.textContent='Voice recognition unavailable in this browser. Use manual entry.';return;}
+  if(tab==='History')return;
+  const store=tab;
+  const recognition=new SR();
+  activeRecognition=recognition;
+  recognition.lang='en-US';recognition.continuous=true;recognition.interimResults=false;
+  let count=0, failed=false;
+  recognition.onstart=()=>{voiceButton.textContent='🔴 Listening — Tap to Stop';voiceButton.style.background='#b91c1c';voiceStatus.textContent='Say items separated by “and” or short pauses. Say “stop listening” when finished.';};
+  recognition.onresult=e=>{
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      if(!e.results[i].isFinal)continue;
+      let spoken=e.results[i][0].transcript;
+      const stop=spoken.match(/\b(?:stop listening|i(?:’|')?m done|i am done|that(?:’|')?s all)\b/i);
+      if(stop)spoken=spoken.slice(0,stop.index).replace(/\band\s*$/i,'');
+      const items=parseGroceries(spoken);
+      for(const item of items)data.items.push({...item,id:id(),price:0,category:store==='Hardware'?'Hardware':voiceCategory(item.name),store,done:false});
+      if(items.length){count+=items.length;save();voiceStatus.textContent=`Added ${count} item(s): ${items.map(x=>x.name).join(', ')}`;}
+      if(stop){recognition.stop();break;}
     }
   };
-
-  recognition.onerror = (event) => {
-    alert("Microphone error: " + event.error);
-  };
-
-  recognition.onend = () => {
-    voiceButton.textContent = "🎙️ Speak to Add Items";
-  };
-
-  recognition.start();
+  recognition.onerror=e=>{failed=true;voiceStatus.textContent='Voice recognition: '+e.error+'. Tap the microphone to try again.';};
+  recognition.onend=()=>{activeRecognition=null;voiceButton.textContent='🎙️ Speak to Add Items';voiceButton.style.background='#2563eb';if(!failed)voiceStatus.textContent=count?`Added ${count} item(s). Tap to speak again.`:'Listening ended. Tap to try again.';};
+  try{recognition.start();}catch(e){activeRecognition=null;voiceStatus.textContent='Could not start microphone. Try again.';}
 });
+for(const b of ['g','h','hist'])$(b).addEventListener('click',()=>{if(activeRecognition)activeRecognition.stop();});
 </script>
 
 </body></html>
