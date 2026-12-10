@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><link rel="apple-touch-icon" href="icon.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#236b43"><title>Steve's Grocery List</title><style>*{box-sizing:border-box}body{margin:0;background:#f1f5f2;color:#20352a;font:17px -apple-system,Arial,sans-serif}header{background:#236b43;color:white;text-align:center;padding:24px}h1{font-size:27px;margin:0}main{max-width:720px;margin:auto;padding:16px}section{background:white;border-radius:16px;padding:16px;margin:12px 0}button,input,select{font:inherit;padding:12px;border-radius:10px;min-height:48px;border:1px solid #cbd5ce}button{background:#236b43;color:white;border:0}button:disabled{opacity:.5}input,select{width:100%;margin:6px 0}.tabs,.fields,.item{display:flex;gap:10px;align-items:center}.tabs button,.fields label{flex:1;min-width:0}.tabs button:not(.active){background:#dce8df;color:#20352a}.full{width:100%}.item{padding:12px 0;border-bottom:1px solid #e4ebe6}.item input{width:26px;height:26px;min-height:26px;accent-color:#236b43}.details{flex:1;overflow-wrap:anywhere}.done{text-decoration:line-through;opacity:.55}small{color:#607267}.delete{background:#f8e5e5;color:#a22}h3{color:#236b43}[hidden]{display:none!important}</style></head><body><header><h1>🛒 Steve's Grocery List</h1><p>Your personal shopping assistant</p></header><main><div class="tabs"><button id="g">Groceries</button><button id="h">Hardware</button><button id="hist">History</button></div><section id="entry"><form id="form"><input id="name" aria-label="Item name" placeholder="What do you need to buy?" required maxlength="150"><select id="category" aria-label="Category"><option>Produce</option><option>Meat &amp; Seafood</option><option>Dairy &amp; Eggs</option><option>Pantry</option><option>Frozen Foods</option><option>Protein &amp; Nutrition</option><option>Household</option><option>Other</option></select><div class="fields"><label>Quantity<input id="qty" type="number" min="1" step="1" value="1" required></label><label>Unit price ($)<input id="price" type="number" min="0" step="0.01" placeholder="Optional"></label></div><button type="button" id="voiceAdd" class="full" style="background:#2563eb;margin-bottom:10px;">🎙️ Speak to Add Items</button><button class="full">+ Add to My List</button></form></section><section id="summary"></section><section id="list"></section><button id="finish" class="full">Finish Shopping</button><p style="text-align:center"><small id="status">Saved on this device only</small></p></main><script>
+<!doctype html><html lang="en"><head><link rel="apple-touch-icon" href="icon.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#236b43"><title>Steve's Grocery List</title><style>*{box-sizing:border-box}body{margin:0;background:#f1f5f2;color:#20352a;font:17px -apple-system,Arial,sans-serif}header{background:#236b43;color:white;text-align:center;padding:24px}h1{font-size:27px;margin:0}main{max-width:720px;margin:auto;padding:16px}section{background:white;border-radius:16px;padding:16px;margin:12px 0}button,input,select{font:inherit;padding:12px;border-radius:10px;min-height:48px;border:1px solid #cbd5ce}button{background:#236b43;color:white;border:0}button:disabled{opacity:.5}input,select{width:100%;margin:6px 0}.tabs,.fields,.item{display:flex;gap:10px;align-items:center}.tabs button,.fields label{flex:1;min-width:0}.tabs button:not(.active){background:#dce8df;color:#20352a}.full{width:100%}.item{padding:12px 0;border-bottom:1px solid #e4ebe6}.item input{width:26px;height:26px;min-height:26px;accent-color:#236b43}.details{flex:1;overflow-wrap:anywhere}.done{text-decoration:line-through;opacity:.55}small{color:#607267}.delete{background:#f8e5e5;color:#a22}h3{color:#236b43}[hidden]{display:none!important}</style></head><body><header><h1>🛒 Steve's Grocery List</h1><p>Your personal shopping assistant · v2.1</p></header><main><div class="tabs"><button id="g">Groceries</button><button id="h">Hardware</button><button id="hist">History</button></div><section id="entry"><form id="form"><input id="name" aria-label="Item name" placeholder="What do you need to buy?" required maxlength="150"><select id="category" aria-label="Category"><option>Produce</option><option>Meat &amp; Seafood</option><option>Dairy &amp; Eggs</option><option>Pantry</option><option>Frozen Foods</option><option>Protein &amp; Nutrition</option><option>Household</option><option>Other</option></select><div class="fields"><label>Quantity<input id="qty" type="number" min="1" step="1" value="1" required></label><label>Unit price ($)<input id="price" type="number" min="0" step="0.01" placeholder="Optional"></label></div><button type="button" id="voiceAdd" class="full" style="background:#2563eb;margin-bottom:10px;">🎙️ Speak to Add Items</button><button class="full">+ Add to My List</button></form></section><section id="summary"></section><section id="list"></section><button id="finish" class="full">Finish Shopping</button><p style="text-align:center"><small id="status">Saved on this device only</small></p></main><script>
 const $=id=>document.getElementById(id),key='steves-grocery-v1';let data={items:[],history:[]},tab='Grocery';try{const d=JSON.parse(localStorage.getItem(key));if(d&&Array.isArray(d.items)&&Array.isArray(d.history))data=d}catch(e){$('status').textContent='Unable to read saved data'}function save(){try{localStorage.setItem(key,JSON.stringify(data));$('status').textContent='Saved on this device only'}catch(e){$('status').textContent='Warning: unable to save changes'}render()}function id(){return crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random()}for(const [b,t] of [['g','Grocery'],['h','Hardware'],['hist','History']])$(b).onclick=()=>{tab=t;render()};$('form').onsubmit=e=>{e.preventDefault();const name=$('name').value.trim();if(!name)return;data.items.push({id:id(),name,qty:Number($('qty').value)||1,price:Number($('price').value)||0,category:tab==='Hardware'?'Hardware':$('category').value,store:tab,done:false});$('name').value='';$('qty').value='1';$('price').value='';save();$('name').focus()};function row(item,history){const r=document.createElement('div');r.className='item';if(!history){const c=document.createElement('input');c.type='checkbox';c.checked=item.done;c.setAttribute('aria-label',item.name);c.onchange=()=>{item.done=c.checked;save()};r.append(c)}const d=document.createElement('div');d.className='details'+(!history&&item.done?' done':'');const n=document.createElement('strong');n.textContent=item.name;const s=document.createElement('small');s.textContent='Qty: '+item.qty+(item.price?' · $'+(item.qty*item.price).toFixed(2):'');d.append(n,document.createElement('br'),s);r.append(d);const b=document.createElement('button');b.textContent=history?'Buy Again':'Delete';b.className=history?'':'delete';b.onclick=()=>{if(history){data.items.push({...item,id:id(),done:false});tab=item.store}else data.items=data.items.filter(x=>x.id!==item.id);save()};r.append(b);return r}function render(){const history=tab==='History';for(const [b,t] of [['g','Grocery'],['h','Hardware'],['hist','History']])$(b).classList.toggle('active',tab===t);for(const b of ['entry','summary','finish'])$(b).hidden=history;$('category').hidden=tab!=='Grocery';const list=$('list');list.replaceChildren();const items=history?data.history:data.items.filter(x=>x.store===tab);$('summary').textContent=items.filter(x=>!x.done).length+' items remaining · Estimated total: $'+items.reduce((a,x)=>a+x.qty*x.price,0).toFixed(2);if(!items.length)list.textContent=history?'No purchases yet.':'Your shopping list is empty.';if(history)items.slice().reverse().forEach(x=>list.append(row(x,true)));else for(const c of new Set(items.map(x=>x.category))){const h=document.createElement('h3');h.textContent=c;list.append(h);items.filter(x=>x.category===c).forEach(x=>list.append(row(x,false)))}$('finish').disabled=!items.some(x=>x.done)}$('finish').onclick=()=>{data.history.push(...data.items.filter(x=>x.store===tab&&x.done));data.items=data.items.filter(x=>!(x.store===tab&&x.done));save()};render();
 </script>  
 <script type="module">
@@ -114,61 +114,59 @@ onAuthStateChanged(auth, async user => {
 });
 </script>
 <script>
-const voiceButton = document.getElementById('voiceAdd');
-const voiceStatus = document.createElement('p');
-voiceStatus.setAttribute('role','status');
-voiceStatus.style.cssText='font-size:14px;color:#236b43;margin:4px 0 10px';
-voiceButton.after(voiceStatus);
-let activeRecognition = null;
-const numbers = {a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12};
-function parseGroceries(s) {
-  return s.replace(/\b(?:please\s+)?(?:i\s+(?:want|need|would like)(?:\s+to\s+add)?|add|put on my list)\s+/gi,'').replace(/\bmacaroni and cheese\b/gi,'macaroni & cheese').replace(/\bpeanut butter and jelly\b/gi,'peanut butter & jelly').split(/[,;.!?]+|\b(?:and then|and|then|next)\b/i).map(x=>x.trim()).filter(Boolean).map(x=>{
-    let qty=1;
-    const m=x.match(/^(\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(.+)$/i);
-    if(m){qty=Number(m[1])||numbers[m[1].toLowerCase()];x=m[2];}
-    if(/^dozen\s+/.test(x)){qty*=12;x=x.replace(/^dozen\s+(?:of\s+)?/,'');}
-    x=x.replace(/\s+please$/i,'').trim();
-    return {name:x.charAt(0).toUpperCase()+x.slice(1,150),qty};
-  }).filter(x=>x.name&&x.qty>0&&Number.isSafeInteger(x.qty));
+const voiceButton=$('voiceAdd');
+const voiceStatus=document.createElement('p'); voiceStatus.setAttribute('role','status'); voiceStatus.style.cssText='font-size:15px;color:#236b43;margin:4px 0 10px'; voiceButton.after(voiceStatus);
+const vocab={
+'Produce':'bananas|carrots|apples|oranges|grapes|lettuce|romaine lettuce|tomatoes|cherry tomatoes|potatoes|sweet potatoes|onions|red onions|broccoli|avocados|berries|strawberries|blueberries|raspberries|peppers|bell peppers|red peppers|spinach|cucumbers|lemons|limes|pineapples|peaches|pears|mangoes|watermelon|celery|cabbage|cauliflower|mushrooms|garlic|zucchini|asparagus|cilantro|parsley|ginger|green beans',
+'Meat & Seafood':'chicken|chicken breasts|chicken thighs|ground beef|beef|steak|pork|pork chops|salmon|fish|shrimp|turkey|bacon|sausage|tuna|ground turkey|ham|tilapia',
+'Dairy & Eggs':'milk|whole milk|skim milk|almond milk|oat milk|eggs|cheese|cheddar cheese|cottage cheese|cream cheese|yogurt|greek yogurt|butter|cream|sour cream|half and half',
+'Pantry':'popcorn|microwave popcorn|popcorn kernels|bread|whole wheat bread|rice|brown rice|pasta|cereal|oatmeal|flour|sugar|olive oil|oil|beans|black beans|coffee|tea|crackers|peanut butter|jelly|macaroni and cheese|peanut butter and jelly|orange juice|apple juice|juice|water|bottled water|chips|potato chips|tortilla chips|pretzels|nuts|almonds|cashews|pistachios|cookies|salsa|ketchup|mustard|mayonnaise|salt|black pepper|honey|maple syrup|spaghetti|pasta sauce|tomato sauce|canned tomatoes|canned tuna|soup|tortillas|bagels|English muffins|granola|raisins|chocolate',
+'Frozen Foods':'ice cream|frozen pizza|frozen vegetables|frozen peas|frozen fruit|frozen berries|frozen waffles|frozen broccoli|frozen chicken|frozen shrimp',
+'Protein & Nutrition':'protein bars|protein powder|protein shakes|whey protein|creatine|vitamins|electrolytes',
+'Household':'paper towels|toilet paper|trash bags|dish soap|laundry detergent|detergent|soap|dishwasher tablets|cleaning wipes|aluminum foil|plastic wrap|toothpaste|shampoo|conditioner|napkins|tissues|sponges'};
+const lookup=new Map(); for(const [category,words] of Object.entries(vocab))for(const name of words.split('|'))lookup.set(name.toLowerCase(),{name,category});
+const aliases={'banana':'bananas','carrot':'carrots','apple':'apples','orange':'oranges','grape':'grapes','egg':'eggs','tomato':'tomatoes','potato':'potatoes','onion':'onions','avocado':'avocados','strawberry':'strawberries','blueberry':'blueberries','cucumber':'cucumbers','lemon':'lemons','lime':'limes','pineapple':'pineapples','peach':'peaches','pear':'pears','mango':'mangoes','chicken breast':'chicken breasts','chicken thigh':'chicken thighs','paper towel':'paper towels','protein bar':'protein bars','protein shake':'protein shakes','pop corn':'popcorn','microwave pop corn':'microwave popcorn','popcorn kernel':'popcorn kernels'};
+for(const [a,b] of Object.entries(aliases))lookup.set(a,lookup.get(b));
+const phrases=[...lookup.keys()].sort((a,b)=>b.length-a.length);
+const nums={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,dozen:12};
+const quantityPattern=/^(\d+|a couple of|couple of|a dozen|one dozen|dozen|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+/i;
+function parseVoice(text,store){
+ let s=text.toLowerCase().replace(/[’]/g,"'").replace(/\b(?:i(?:'d| would) like|i (?:need|want)|please add|add|put on my list|also get|also add|we need|and also|then add)\s+/g,'').replace(/\b(?:some|please)\b/g,' ').trim();
+ // Protect compound grocery names containing "and" before splitting.
+ const protectedNames=['macaroni and cheese','peanut butter and jelly','half and half'];
+ protectedNames.forEach((p,i)=>{s=s.replaceAll(p,' zzcompound'+i+' ')});
+ const out=[];
+ for(let chunk of s.split(/[,;.!?\n]+|\b(?:and then|and|then|next)\b/)){
+  protectedNames.forEach((p,i)=>{chunk=chunk.replaceAll('zzcompound'+i,p)}); chunk=chunk.trim().replace(/\s+/g,' '); if(!chunk)continue;
+  while(chunk){let qty=1, rest=chunk; const q=rest.match(quantityPattern); if(q){const n=q[1];qty= n.includes('couple')?2:n.includes('dozen')?12:Number(n)||nums[n];rest=rest.slice(q[0].length);}
+   if(!rest)break;
+   const unit=rest.match(/^(gallons?|quarts?|pounds?|ounces?|bags?|boxes?|packs?|bottles?|cans?|cartons?)\s+of\s+(.+)/);
+   const candidate=unit?unit[2]:rest;
+   const match=store==='Hardware'?null:phrases.find(p=>candidate===p||candidate.startsWith(p+' '));
+   // Only split an unpunctuated phrase when the remaining text starts with another known item or quantity.
+   let tail=match?candidate.slice(match.length).trim():'';
+   const split=match&&(!tail||phrases.some(p=>tail===p||tail.startsWith(p+' '))||quantityPattern.test(tail));
+   const raw=split?match:candidate, entry=lookup.get(raw); let name=entry&&store!=='Hardware'?entry.name:raw;
+   if(unit)name=unit[1]+' of '+name;
+   if(name&&Number.isSafeInteger(qty)&&qty>0)out.push({name:name.charAt(0).toUpperCase()+name.slice(1,150),qty,category:store==='Hardware'?'Hardware':entry?.category||'Other'});
+   chunk=split?tail:'';
+  }
+ }
+ return out;
 }
-function voiceCategory(name){
-  if(/\b(frozen|ice cream)\b/i.test(name))return 'Frozen Foods';
-  if(/\b(protein|creatine|supplements?)\b/i.test(name))return 'Protein & Nutrition';
-  if(/\b(milk|eggs?|cheese|yogurt|butter|cream)\b/i.test(name)&&! /peanut butter/i.test(name))return 'Dairy & Eggs';
-  if(/\b(chicken|beef|steak|pork|salmon|fish|shrimp|turkey|bacon)\b/i.test(name))return 'Meat & Seafood';
-  if(/\b(bananas?|carrots?|apples?|oranges?|grapes?|lettuce|tomato(?:es)?|potato(?:es)?|onions?|broccoli|avocados?|berries|strawberries|blueberries|peppers?|spinach|cucumbers?|lemons?|pineapples?)\b/i.test(name))return 'Produce';
-  if(/\b(soap|detergent|paper towels?|toilet paper|trash bags?)\b/i.test(name))return 'Household';
-  if(/\b(bread|rice|pasta|cereal|flour|sugar|oil|beans|coffee|tea|crackers|peanut butter|macaroni)\b/i.test(name))return 'Pantry';
-  return 'Other';
+let session=null;
+function finishVoice(s,message){if(session!==s)return;session=null;clearTimeout(s.timer);voiceButton.textContent='🎙️ Speak to Add Items';voiceButton.style.background='#2563eb';voiceStatus.textContent=message||`Added ${s.count} item(s).`;}
+function stopVoice(){if(!session)return;const s=session;s.stopped=true;clearTimeout(s.timer);if(s.rec){try{s.rec.stop()}catch(e){finishVoice(s)}}else finishVoice(s);}
+function startCycle(s){if(session!==s||s.stopped)return;const rec=new s.SR();s.rec=rec;rec.lang='en-US';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+ rec.onstart=()=>{if(session!==s)return;voiceButton.textContent='🔴 Listening — Tap to Stop';voiceButton.style.background='#b91c1c';voiceStatus.textContent='Listening… name your groceries naturally.';};
+ rec.onresult=e=>{if(session!==s)return;let interim='',added=[];for(let i=e.resultIndex;i<e.results.length;i++){let spoken=e.results[i][0].transcript;if(!e.results[i].isFinal){interim+=spoken+' ';continue;}const stop=spoken.match(/\b(?:stop listening|i(?:’|')?m done|i am done|that(?:’|')?s all)\b/i);if(stop)spoken=spoken.slice(0,stop.index).replace(/\band\s*$/i,'');for(const item of parseVoice(spoken,s.store)){const key=item.name.toLowerCase();if(s.seen.has(key))continue;s.seen.add(key);data.items.push({...item,id:id(),price:0,store:s.store,done:false});added.push(item.name);s.count++;}if(stop)s.stopped=true;}
+ if(added.length){save();s.last=added.join(', ');}voiceStatus.textContent=(s.last?'Added: '+s.last+'. ':'')+(interim?'Hearing: '+interim:'');if(s.stopped){try{rec.stop()}catch(e){finishVoice(s)}}};
+ rec.onerror=e=>{if(session!==s)return;if(e.error!=='no-speech'&&e.error!=='aborted'){s.stopped=true;s.error='Microphone: '+e.error+'. Tap to try again.';}};
+ rec.onend=()=>{if(session!==s)return;s.rec=null;if(s.stopped||s.cycles>=6||Date.now()-s.started>120000){finishVoice(s,s.error);return;}s.cycles++;voiceStatus.textContent=`Added ${s.count} item(s). Reconnecting microphone…`;s.timer=setTimeout(()=>startCycle(s),350);};
+ try{rec.start()}catch(e){finishVoice(s,'Could not restart microphone. Tap to speak again.');}
 }
-voiceButton.addEventListener('click',()=>{
-  if(activeRecognition){activeRecognition.stop();return;}
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){voiceStatus.textContent='Voice recognition unavailable in this browser. Use manual entry.';return;}
-  if(tab==='History')return;
-  const store=tab;
-  const recognition=new SR();
-  activeRecognition=recognition;
-  recognition.lang='en-US';recognition.continuous=true;recognition.interimResults=false;
-  let count=0, failed=false;
-  recognition.onstart=()=>{voiceButton.textContent='🔴 Listening — Tap to Stop';voiceButton.style.background='#b91c1c';voiceStatus.textContent='Say items separated by “and” or short pauses. Say “stop listening” when finished.';};
-  recognition.onresult=e=>{
-    for(let i=e.resultIndex;i<e.results.length;i++){
-      if(!e.results[i].isFinal)continue;
-      let spoken=e.results[i][0].transcript;
-      const stop=spoken.match(/\b(?:stop listening|i(?:’|')?m done|i am done|that(?:’|')?s all)\b/i);
-      if(stop)spoken=spoken.slice(0,stop.index).replace(/\band\s*$/i,'');
-      const items=parseGroceries(spoken);
-      for(const item of items)data.items.push({...item,id:id(),price:0,category:store==='Hardware'?'Hardware':voiceCategory(item.name),store,done:false});
-      if(items.length){count+=items.length;save();voiceStatus.textContent=`Added ${count} item(s): ${items.map(x=>x.name).join(', ')}`;}
-      if(stop){recognition.stop();break;}
-    }
-  };
-  recognition.onerror=e=>{failed=true;voiceStatus.textContent='Voice recognition: '+e.error+'. Tap the microphone to try again.';};
-  recognition.onend=()=>{activeRecognition=null;voiceButton.textContent='🎙️ Speak to Add Items';voiceButton.style.background='#2563eb';if(!failed)voiceStatus.textContent=count?`Added ${count} item(s). Tap to speak again.`:'Listening ended. Tap to try again.';};
-  try{recognition.start();}catch(e){activeRecognition=null;voiceStatus.textContent='Could not start microphone. Try again.';}
-});
-for(const b of ['g','h','hist'])$(b).addEventListener('click',()=>{if(activeRecognition)activeRecognition.stop();});
+voiceButton.addEventListener('click',()=>{if(session){stopVoice();return;}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){voiceStatus.textContent='Voice recognition unavailable. Use manual entry.';return;}session={SR,store:tab,seen:new Set(),count:0,cycles:1,started:Date.now(),stopped:false};startCycle(session);});
+for(const b of ['g','h','hist'])$(b).addEventListener('click',stopVoice);
 </script>
 
 </body></html>
